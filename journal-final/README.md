@@ -1,99 +1,74 @@
-# Journal final : HandDrum
+# Journal final : Handrum
 
-HandDrum est une batterie qu'on joue avec les mains, sans baguettes. Il y a un objet avec huit pads, le Handpad, et une application web avec des leçons et un jeu de rythme. On l'a fait en équipe.
+Le Handrum, c'est un petit drum qu'on joue avec les doigts, branché à une app qui t'apprend la batterie de zéro. On l'a fait en équipe.
 
-- L'application : https://perkyze.github.io/Handrum/
-- Le code : https://github.com/Perkyze/Handrum
+Le journal complet, avec toutes les photos, est dans le repo du projet : https://github.com/Perkyze/Handrum
 
-J'ai écrit ces entrées à la fin du projet. Pour les dates et les étapes, je me suis fié à l'historique Git et à nos documents.
+## Contexte
 
-## 7 novembre : choisir pour qui on le fait
+Au début, on hésitait entre un pad avancé pour les gens qui font de la musique à l'ordi et un pad simple qui vient avec un jeu. Ce qui existe, c'est soit des petits pads pour producteurs, soit des instruments chers (autour de 1000 $), soit des kits jouets sans vrai jeu. Il manquait un pad à la taille des mains, pas trop cher, avec un jeu pour apprendre. On est allés là.
 
-Au début, on hésitait entre deux idées : un pad avancé pour les gens qui font de la musique à l'ordinateur, ou un pad plus simple qui vient avec un jeu de rythme.
+On a gardé l'idée « Kit map » : les pads sont placés comme sur une vraie batterie.
 
-On a regardé ce qui se vend déjà. Il y a beaucoup de petites grilles qu'on joue du bout des doigts, des instruments plus complets qui coûtent autour de 1 000 $, et des jouets pas chers sans vrai jeu. On n'a pas trouvé de pad de la grandeur d'une main, à prix moyen, qui vient avec un jeu. On a donc proposé de commencer par la version jeu, en gardant le MIDI pour que le pad fonctionne aussi avec les logiciels de musique.
+```
+  (1)  [2]  [3]  [4]  [5]  (6)      1 tom 1   2 tom 2   3 caisse claire
+           [  7  ]  [  8  ]         4 hi-hat ouvert   5 hi-hat   6 ride
+                                    7 tom basse   8 grosse caisse
+```
 
-Notre premier plan était d'utiliser des capteurs piézo, qui mesurent la force du coup :
+La main gauche joue 1, 2, 3 et 7 (orange). La main droite joue 4, 5, 6 et 8 (bleu).
+
+## Diagrammes
+
+Premier plan, en novembre : des capteurs piézo sous les pads, lus par un ESP32 qui envoie du MIDI à l'app.
 
 ```mermaid
 flowchart LR
-  A[La main frappe le pad] --> B[Capteur piézo]
-  B --> C[ESP32 : mesure la force du coup]
-  C --> D[Message MIDI : note et force]
-  D --> E[Application web]
-  E --> F[Son de batterie]
+  A[Pads piézo] --> B[ESP32 DevKitC] -->|MIDI par port série| C[App : Connecter en série]
 ```
 
-En faisant nos recherches, on a vu que les piézos ont quelques contraintes :
+Ça posait deux problèmes. L'ESP32 n'a pas d'USB natif, donc il fallait se connecter en série dans l'app. Et il lit seulement 6 pads analogiques, alors qu'on en avait 8.
 
-- Un ESP32 peut en lire six directement si on veut garder le Wi-Fi ou le Bluetooth. Pour plus de pads, il faut une pièce de plus ou une deuxième carte.
-- Un coup fort peut produire des dizaines de volts. Il faut une résistance et une diode par capteur pour ne pas briser la carte.
-- Le capteur vibre encore après le coup. Le code doit l'ignorer pendant 40 ms, sinon il compte deux coups.
-
-## 18 au 25 novembre : le jeu et les boutons
-
-C'est à ce moment que l'application est devenue un jeu. Il y a 24 leçons réparties dans huit lieux. Les leçons avaient cinq étapes au départ. On les a réduites à trois le 23 novembre, parce que plusieurs étapes se répétaient.
-
-On a aussi changé les touches du clavier. Au début, c'était une rangée de lettres (A S D F J K L ;) qui n'avait aucun rapport avec la forme du pad. On les a placées comme les vrais pads, pour que la position des mains soit la même avec ou sans l'objet.
-
-Le 25 novembre, on a ajouté un programme pour lire huit boutons-poussoirs. On perd la force du coup, mais les boutons se branchent sans résistance ni diode et les huit entrent sur une seule carte.
+Version finale : des boutons à la place des piézos, et un Raspberry Pi Pico. Le Pico se branche comme un clavier USB et chaque bouton tape une touche. Il n'y a rien à installer.
 
 ```mermaid
 flowchart LR
-  A[Le doigt appuie sur un bouton] --> B[ESP32]
-  B --> C[MIDI par la connexion série]
-  C --> D[Application web]
-  C --> E[Script sur l'ordinateur]
-  E --> F[Touche de clavier]
-  F --> D
-  D --> G{Au bon moment?}
-  G -->|à 50 ms près| H[Perfect]
-  G -->|à 120 ms près| I[Good]
-  G -->|sinon| J[Miss]
+  A[8 boutons] --> B[Raspberry Pi Pico] -->|clavier USB| C[App Handrum dans le navigateur] --> D[Son]
 ```
 
-Le script au milieu était la partie à améliorer. Il fallait le lancer avant de jouer, et quelqu'un qui essaie le pad pour la première fois ne peut pas le savoir.
+## Fabrication
 
-## 9 et 10 décembre : le Pico et la démo
+**Premier test.** Un bouton, deux fils et le Pico branché à l'ordi, pour voir si ça marche avant de faire les huit.
 
-On a remplacé l'ESP32 par un Raspberry Pi Pico pour les boutons. L'ordinateur le voit comme un clavier, donc on n'a plus besoin du script.
+<img src="https://raw.githubusercontent.com/Perkyze/Handrum/main/journal/images/01-test-pico.jpg" width="240">
 
-```mermaid
-flowchart LR
-  A[Le doigt appuie sur un pad] --> B[Raspberry Pi Pico]
-  B --> C[Touche de clavier USB]
-  C --> D[Application HandDrum]
-  D --> E[Son de batterie]
-  D --> F[Lumière verte, jaune ou rouge à l'écran]
-  F --> A
-```
+**Première soudure.** Les huit boutons soudés au Pico. Ça marchait, mais les fils étaient trop courts et c'était dur à réparer.
 
-Pendant le jeu, la couleur à l'écran dit si on a frappé au bon moment (vert), trop tôt ou trop tard (jaune), ou si on a manqué la note (rouge). On s'en sert pour corriger le coup suivant.
+<img src="https://raw.githubusercontent.com/Perkyze/Handrum/main/journal/images/02-premiere-soudure.jpg" width="240">
 
-On a changé la disposition des pads jusqu'à la fin. Le 9 décembre, elle ressemblait à ça :
+**Première impression.** Les touches imprimées en 3D, avec la forme de chaque pad.
 
-```text
-  (Tom 1) [Tom 2] [Tom basse]       [Hi-hat ouvert] [Hi-hat] (Ride)
-                [ Caisse claire ]   [ Grosse caisse ]
-```
+<img src="https://raw.githubusercontent.com/Perkyze/Handrum/main/journal/images/03-premiere-impression.jpg" width="240">
 
-Le 10 décembre, on a échangé la caisse claire et le tom basse. La caisse claire se joue maintenant avec l'index gauche, et le tom basse avec le pouce :
+**Deuxième soudure.** On a tout ressoudé avec des fils plus longs, et on a testé les touches sur les boutons.
 
-```text
-  (Tom 1) [Tom 2] [Caisse claire]   [Hi-hat ouvert] [Hi-hat] (Ride)
-                    [ Tom basse ]   [ Grosse caisse ]
-```
+<img src="https://raw.githubusercontent.com/Perkyze/Handrum/main/journal/images/04-soudure.jpg" width="240">
 
-![Écran d'accueil de HandDrum avec la disposition finale](images/handpad-accueil.png)
+**Assemblage.** Le boîtier imprimé en 3D, avec les boutons sur des supports et le Pico dans le coin. Les touches se posent sur le couvercle.
 
-*L'écran d'accueil. L'orange est pour la main gauche et le bleu pour la main droite.*
+<img src="https://raw.githubusercontent.com/Perkyze/Handrum/main/journal/images/05-boitier.jpg" width="240">
 
-Pour la démo, on a ajouté le mode « Partie rapide », où on choisit un rythme et on joue sans passer par les leçons. On peut aussi naviguer avec le pad : la ride sert à valider et le tom 1 à revenir en arrière.
+**Peinture.** Le boîtier en noir, puis les touches en bleu pour la main droite et en orange pour la main gauche, comme dans l'app.
 
-![Le mode Partie rapide](images/handpad-quick-play.png)
+<img src="https://raw.githubusercontent.com/Perkyze/Handrum/main/journal/images/06-resultat.jpg" width="240">
 
-*Le mode Partie rapide, avec le tempo et un aperçu des notes de chaque rythme.*
+## L'app et l'expo
 
-## Ce que je changerais
+L'app tourne dans le navigateur : 24 leçons en 8 chapitres, chacune sous forme de petit jeu en trois étapes. Les pads à l'écran ont les mêmes formes et les mêmes couleurs que le vrai Handrum. Elle est en ligne : https://perkyze.github.io/Handrum/
 
-La dernière version est plus simple à utiliser que la première, parce qu'il n'y a rien à installer ni à configurer. Par contre, on a perdu la force du coup, qui faisait partie de l'idée de départ. Si on continuait le projet, j'essaierais de ramener les piézos avec une carte qui se branche aussi facilement que le Pico.
+À l'expo, le Handrum était sur un socle devant un grand écran avec deux haut-parleurs, et les gens pouvaient jouer directement.
+
+<p>
+  <img src="https://raw.githubusercontent.com/Perkyze/Handrum/main/journal/images/08-handrum.jpg" width="240">
+  <img src="https://raw.githubusercontent.com/Perkyze/Handrum/main/journal/images/08-expo.jpg" width="240">
+</p>

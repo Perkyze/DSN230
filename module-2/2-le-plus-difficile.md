@@ -8,11 +8,9 @@ On avait des ESP32-DevKitC V4. Comme ils se branchent en USB, on pourrait croire
 
 Les boutons ont aussi un défaut. Quand on appuie, le contact rebondit pendant quelques millisecondes et la carte peut lire plusieurs pressions au lieu d'une. Avec une batterie, on entend alors la note en double.
 
-## Ce qu'on a essayé
+## Ce qu'on a choisi
 
-1. L'ESP32 envoie les notes par la connexion série et l'application web les lit. Il faut utiliser Chrome ou Edge et cliquer sur « Connect serial » pour brancher la carte.
-2. Un script sur l'ordinateur lit les notes et appuie sur les touches du clavier à notre place. Il faut le lancer avant de jouer.
-3. On est passés au Raspberry Pi Pico, qui peut se faire passer pour un vrai clavier USB. On le branche et ça marche dans n'importe quel programme.
+Avec l'ESP32, il aurait fallu se connecter en série dans l'app, ou lancer un script sur l'ordinateur avant chaque partie. On n'a pas gardé ce plan. On est passés au Raspberry Pi Pico, qui se branche comme un vrai clavier USB : on le branche et ça marche, sans rien installer.
 
 Pour les rebonds, le code accepte le premier contact tout de suite, puis ignore le bouton pendant 10 ms :
 

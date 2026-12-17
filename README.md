@@ -19,4 +19,4 @@ Je suis au bac en design UX à l'ÉTS, après un DEC au Cégep de Matane et un e
 
 ## Journal final
 
-- [HandDrum](journal-final/README.md)
+- [Handrum](journal-final/README.md)
