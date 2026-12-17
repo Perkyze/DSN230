@@ -7,7 +7,7 @@ Je suis au bac en design UX à l'ÉTS, après un DEC au Cégep de Matane et un e
 
 ## Module 1
 
-- [Cours 1 : des couleurs avec la carte Adafruit](module-1/cours-1-couleurs/README.md)
+- [Cours 1 : des lumières qui réagissent au son](module-1/cours-1-couleurs/README.md)
 - [Cours 2 : un jeu de réaction](module-1/cours-2-jeu-de-reaction/README.md)
 - [Cours 3 : deux ESP32 reliés](module-1/cours-3-deux-esp32/README.md)
 - [Cours 4 : HandDrum](module-1/cours-4-handdrum/README.md)
