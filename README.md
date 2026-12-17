@@ -3,6 +3,8 @@
 Félix Côté
 Prototypage pour le design UX, ÉTS, automne 2026
 
+Je suis au bac en design UX à l'ÉTS, après un DEC au Cégep de Matane et un emploi de développeur front-end. Dans ce cours, je suis passé de l'écran à des objets qu'on touche.
+
 ## Module 1
 
 - [Cours 1 : des couleurs avec la carte Adafruit](module-1/cours-1-couleurs/README.md)
