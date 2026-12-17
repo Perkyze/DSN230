@@ -1,16 +1,14 @@
 # Cours 4 : HandDrum
 
-## Ce que j'ai fait
+J'ai travaillé sur HandDrum, une batterie qu'on joue avec les mains. C'est devenu notre projet final d'équipe.
 
-J'ai travaillé sur HandDrum, une batterie qui se joue avec les mains. Huit boutons sont lus par un Raspberry Pi Pico, qui se présente à l'ordinateur comme un clavier. Une application web reçoit les touches, joue les sons et enseigne la batterie sous forme de jeu.
+Il y a huit boutons branchés sur un Raspberry Pi Pico. L'ordinateur voit le Pico comme un clavier, donc chaque bouton envoie une touche. Notre application web reçoit la touche, joue le son et s'en sert pour un jeu qui montre à jouer de la batterie.
 
-Ce projet est devenu mon projet final, réalisé en équipe. L'image et le code ci-dessous montrent sa version de décembre.
+La capture et le code viennent de la version de décembre.
 
 ![Écran d'accueil de HandDrum avec les huit pads](../../journal-final/images/handpad-accueil.png)
 
-## Le code
-
-Chaque bouton est associé à une broche du Pico et à une touche du clavier :
+Voici la partie du code du Pico qui dit quelle touche envoyer pour chaque bouton. Le premier chiffre est la broche, le deuxième élément est la touche.
 
 ```cpp
 Button buttons[] = {
@@ -25,12 +23,8 @@ Button buttons[] = {
 };
 ```
 
-*Extrait de [handpad_pico.ino](https://github.com/Perkyze/Handrum/blob/5f1d639/firmware/handpad_pico/handpad_pico.ino).*
+- Fichier complet : [handpad_pico.ino](https://github.com/Perkyze/Handrum/blob/5f1d639/firmware/handpad_pico/handpad_pico.ino)
+- Tout le code : https://github.com/Perkyze/Handrum
+- L'application : https://perkyze.github.io/Handrum/
 
-- Code complet : https://github.com/Perkyze/Handrum
-- Application : https://perkyze.github.io/Handrum/
-
-## Ce que j'en retiens
-
-- **Entrée, traitement, sortie.** Un doigt appuie, le Pico lit le bouton, l'application répond par un son et une image.
-- **La suite.** Les étapes du projet, les diagrammes et les choix de design sont dans le [journal final](../../journal-final/README.md).
+La suite du projet est dans le [journal final](../../journal-final/README.md).

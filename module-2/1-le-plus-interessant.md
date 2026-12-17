@@ -1,29 +1,25 @@
-# Ce que j'ai trouvé le plus intéressant : faire communiquer deux objets
+# Ce que j'ai trouvé le plus intéressant
 
-## L'expérimentation
-
-Mon expérimentation a été de relier deux ESP32 ensemble.
+Ce qui m'a le plus intéressé, c'est de faire communiquer deux cartes. Mon expérimentation était simple : relier deux ESP32 avec des fils.
 
 ![Deux cartes ESP32 reliées par des fils sur une table](images/deux-esp32.jpg)
 
-*Les deux ESP32 reliés par des fils, le 15 octobre 2026.*
+*Mes deux ESP32, le 15 octobre 2026.*
 
 ## Ce que j'ai appris
 
-Un microcontrôleur seul a ses entrées et ses sorties. Quand on en relie deux, la sortie de l'un devient l'entrée de l'autre : l'objet peut réagir à un autre objet, pas seulement à une personne.
-
-La semaine 4 du module (« L'objet et le monde ») donne la règle pour une liaison série entre deux microcontrôleurs :
+Dans les diapos de la semaine 4, on voit comment brancher deux microcontrôleurs pour qu'ils s'échangent des messages. Il faut trois fils. Le TX d'une carte envoie les données, donc il va dans le RX de l'autre, qui les reçoit, et la même chose dans l'autre sens. Le troisième fil relie les GND, sinon les cartes n'ont pas la même référence électrique.
 
 ```mermaid
 flowchart LR
   subgraph A[Carte A]
-    TXA[TX : envoie]
-    RXA[RX : reçoit]
+    TXA[TX]
+    RXA[RX]
     GA[GND]
   end
   subgraph B[Carte B]
-    RXB[RX : reçoit]
-    TXB[TX : envoie]
+    RXB[RX]
+    TXB[TX]
     GB[GND]
   end
   TXA --> RXB
@@ -31,15 +27,11 @@ flowchart LR
   GA --- GB
 ```
 
-- **Les fils se croisent.** Ce qu'une carte envoie (TX) doit arriver là où l'autre écoute (RX).
-- **La masse (GND) est commune.** Les deux cartes ont besoin de la même référence pour lire le signal.
-- **Le branchement ne suffit pas.** Les deux côtés doivent aussi s'entendre sur la vitesse et sur le sens des messages.
+Une fois les fils branchés, il reste à décider ce que les cartes s'envoient. Les deux programmes doivent utiliser la même vitesse et le même format de message.
 
-## Ce que j'ai eu envie d'explorer
+## Ce que j'ai voulu explorer ensuite
 
-Ce dernier point mène à une question de design : si deux objets se parlent, quelle langue choisir?
-
-Dans HandDrum, la réponse a été le MIDI, le langage standard des instruments de musique. Une frappe tient en trois octets : le type de message, la note et la force.
+On a eu la même question avec HandDrum : qu'est-ce que le pad envoie à l'ordinateur quand on frappe dessus? On a pris le MIDI, parce que c'est déjà ce que les instruments électroniques utilisent. Chaque frappe envoie trois octets : le type de message, la note et la force.
 
 ```cpp
 void sendMidi(uint8_t status, uint8_t note, uint8_t velocity) {
@@ -48,6 +40,6 @@ void sendMidi(uint8_t status, uint8_t note, uint8_t velocity) {
 }
 ```
 
-*Extrait de [handpad_buttons.ino](https://github.com/Perkyze/Handrum/blob/5f1d639/firmware/handpad_buttons/handpad_buttons.ino).*
+*Tiré de [handpad_buttons.ino](https://github.com/Perkyze/Handrum/blob/5f1d639/firmware/handpad_buttons/handpad_buttons.ino).*
 
-Grâce à ce standard, l'application accepte aussi d'autres pads MIDI, et le pad peut parler à des logiciels de musique.
+Ça nous a aussi permis d'accepter d'autres pads MIDI dans l'application, sans code spécial pour chacun.

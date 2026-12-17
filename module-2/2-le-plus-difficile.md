@@ -1,24 +1,20 @@
-# Ce que j'ai trouvé le plus difficile : faire parler la carte et l'ordinateur
+# Ce que j'ai trouvé le plus difficile
 
-## Le défi
+Le plus difficile a été de faire communiquer la carte avec l'ordinateur pour HandDrum.
 
-Relier deux cartes est une chose. Faire en sorte qu'un ordinateur comprenne une carte en est une autre, et c'est ce que HandDrum demandait.
+## Le problème
 
-## Ce qui est difficile à comprendre
+On avait des ESP32-DevKitC V4. Comme ils se branchent en USB, on pourrait croire que l'ordinateur peut les voir comme un clavier ou un instrument. Ce n'est pas le cas : sur cette carte, l'USB passe par une puce qui fait seulement une connexion série. L'ordinateur reçoit des données, mais il ne sait pas que ce sont des notes ou des touches.
 
-Un port USB ne garantit pas qu'une carte peut se présenter comme un clavier ou un instrument. Sur nos ESP32-DevKitC V4, il passe par une puce de conversion série. L'ordinateur voit donc un port série, pas un clavier ni un appareil MIDI.
+Les boutons ont aussi un défaut. Quand on appuie, le contact rebondit pendant quelques millisecondes et la carte peut lire plusieurs pressions au lieu d'une. Avec une batterie, on entend alors la note en double.
 
-Le bouton a aussi une difficulté cachée. Un contact mécanique rebondit : une seule pression peut être lue comme plusieurs. Sur une batterie, cela donne des notes en double.
+## Ce qu'on a essayé
 
-## Comment nous avons contourné le problème
+1. L'ESP32 envoie les notes par la connexion série et l'application web les lit. Il faut utiliser Chrome ou Edge et cliquer sur « Connect serial » pour brancher la carte.
+2. Un script sur l'ordinateur lit les notes et appuie sur les touches du clavier à notre place. Il faut le lancer avant de jouer.
+3. On est passés au Raspberry Pi Pico, qui peut se faire passer pour un vrai clavier USB. On le branche et ça marche dans n'importe quel programme.
 
-| Étape | Solution | Limite |
-|---|---|---|
-| 1 | L'ESP32 envoie du MIDI par le port série, et l'application web le lit | Il faut cliquer sur « Connect serial » dans Chrome ou Edge |
-| 2 | Un script sur l'ordinateur transforme ces messages en touches de clavier | Il faut lancer le script avant de jouer |
-| 3 | Un Raspberry Pi Pico, qui a l'USB natif, se présente directement comme un clavier | Un bouton ne mesure pas la force de la frappe |
-
-Pour les rebonds, le code réagit au premier contact, puis ignore les changements pendant 10 ms. La frappe n'est donc pas retardée :
+Pour les rebonds, le code accepte le premier contact tout de suite, puis ignore le bouton pendant 10 ms :
 
 ```cpp
 if (pressed != isDown[i] && now - changedMs[i] >= DEBOUNCE_MS) {
@@ -29,12 +25,10 @@ if (pressed != isDown[i] && now - changedMs[i] >= DEBOUNCE_MS) {
 }
 ```
 
-*Extrait de [handpad_pico.ino](https://github.com/Perkyze/Handrum/blob/5f1d639/firmware/handpad_pico/handpad_pico.ino).*
+*Tiré de [handpad_pico.ino](https://github.com/Perkyze/Handrum/blob/5f1d639/firmware/handpad_pico/handpad_pico.ino).*
 
-La leçon : le choix de la carte est aussi un choix d'expérience utilisateur. Avec le Pico, on branche et on joue.
+## Ce que je ne sais pas encore
 
-## Les questions qui restent
+Avec des boutons, on ne sait pas si la personne a frappé fort ou doucement. Il faudrait des capteurs piézo, mais je ne sais pas comment éviter qu'un coup sur un pad déclenche aussi celui d'à côté.
 
-- Comment capter la force de la frappe avec des piézos, sans qu'un coup sur un pad déclenche le pad voisin?
-- Peut-on passer au sans-fil sans que le délai se sente en jouant?
-- Quelle surface donne un bon rebond sous la main sans faire mal?
+Je me demande aussi si on pourrait enlever le fil sans ajouter un délai qu'on remarque en jouant.

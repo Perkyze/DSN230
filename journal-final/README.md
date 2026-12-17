@@ -1,63 +1,49 @@
-# Journal de bord final : HandDrum
+# Journal final : HandDrum
 
-HandDrum est une batterie qui se joue avec les mains, sans baguettes. Elle combine un objet, le **Handpad** (huit pads), et une application web qui enseigne la batterie à partir de zéro, sous forme de jeu. Le projet a été réalisé en équipe.
+HandDrum est une batterie qu'on joue avec les mains, sans baguettes. Il y a un objet avec huit pads, le Handpad, et une application web avec des leçons et un jeu de rythme. On l'a fait en équipe.
 
-- Application : https://perkyze.github.io/Handrum/
-- Code : https://github.com/Perkyze/Handrum
+- L'application : https://perkyze.github.io/Handrum/
+- Le code : https://github.com/Perkyze/Handrum
 
-> Ces entrées ont été rédigées à la fin du projet. Les dates et les étapes viennent de l'historique Git et des documents de travail de l'époque.
+J'ai écrit ces entrées à la fin du projet. Pour les dates et les étapes, je me suis fié à l'historique Git et à nos documents.
 
-| Entrée | Date | Sujet |
-|---|---|---|
-| [1](#entrée-1--7-novembre--pour-qui) | 7 novembre | Contexte et intention |
-| [2](#entrée-2--du-18-au-25-novembre--du-pad-au-jeu) | 18 au 25 novembre | Le jeu et les boutons |
-| [3](#entrée-3--9-et-10-décembre--brancher-et-jouer) | 9 et 10 décembre | Le Pico et la disposition finale |
+## 7 novembre : choisir pour qui on le fait
 
-## Entrée 1 · 7 novembre · Pour qui?
+Au début, on hésitait entre deux idées : un pad avancé pour les gens qui font de la musique à l'ordinateur, ou un pad plus simple qui vient avec un jeu de rythme.
 
-### Contextualisation
+On a regardé ce qui se vend déjà. Il y a beaucoup de petites grilles qu'on joue du bout des doigts, des instruments plus complets qui coûtent autour de 1 000 $, et des jouets pas chers sans vrai jeu. On n'a pas trouvé de pad de la grandeur d'une main, à prix moyen, qui vient avec un jeu. On a donc proposé de commencer par la version jeu, en gardant le MIDI pour que le pad fonctionne aussi avec les logiciels de musique.
 
-La question ouverte était : un pad avancé pour les gens qui produisent de la musique, ou un pad plus simple accompagné d'un jeu de rythme?
-
-Notre recherche montrait un marché rempli de petites grilles pour le bout des doigts, des instruments expressifs autour de 1 000 $ et des jouets à petit prix sans vrai jeu. Il restait une place entre les trois : un objet à la taille de la main, à prix moyen et livré avec un jeu.
-
-La proposition était de prototyper d'abord la version jeu, tout en gardant le MIDI pour que le pad reste utilisable dans un logiciel de musique.
-
-### Premier diagramme
+Notre premier plan était d'utiliser des capteurs piézo, qui mesurent la force du coup :
 
 ```mermaid
 flowchart LR
   A[La main frappe le pad] --> B[Capteur piézo]
-  B --> C[ESP32 : seuil, puis recherche du pic pendant 2 ms]
+  B --> C[ESP32 : mesure la force du coup]
   C --> D[Message MIDI : note et force]
   D --> E[Application web]
   E --> F[Son de batterie]
 ```
 
-### Notes de processus
+En faisant nos recherches, on a vu que les piézos ont quelques contraintes :
 
-- Un ESP32-DevKitC lit directement 6 pads au maximum quand le Wi-Fi ou le Bluetooth est actif. Au-delà, il faut un multiplexeur ou une deuxième carte.
-- Un piézo peut produire des dizaines de volts sur un coup fort. Chaque capteur demande donc une résistance et une diode Zener pour protéger la carte.
-- Un piézo continue de vibrer après le coup. Le code ignore le pad pendant 40 ms pour éviter une deuxième note.
+- Un ESP32 peut en lire six directement si on veut garder le Wi-Fi ou le Bluetooth. Pour plus de pads, il faut une pièce de plus ou une deuxième carte.
+- Un coup fort peut produire des dizaines de volts. Il faut une résistance et une diode par capteur pour ne pas briser la carte.
+- Le capteur vibre encore après le coup. Le code doit l'ignorer pendant 40 ms, sinon il compte deux coups.
 
-## Entrée 2 · Du 18 au 25 novembre · Du pad au jeu
+## 18 au 25 novembre : le jeu et les boutons
 
-### Ce qui a changé
+C'est à ce moment que l'application est devenue un jeu. Il y a 24 leçons réparties dans huit lieux. Les leçons avaient cinq étapes au départ. On les a réduites à trois le 23 novembre, parce que plusieurs étapes se répétaient.
 
-L'application est devenue un jeu d'apprentissage : 24 courtes leçons réparties dans 8 lieux. Le 23 novembre, les leçons sont passées de 5 étapes à 3, pour que chacune ait un rôle différent.
+On a aussi changé les touches du clavier. Au début, c'était une rangée de lettres (A S D F J K L ;) qui n'avait aucun rapport avec la forme du pad. On les a placées comme les vrais pads, pour que la position des mains soit la même avec ou sans l'objet.
 
-Le même jour, les touches du clavier ont été replacées pour imiter la disposition du pad. Dans la première version, elles formaient une simple rangée (A S D F J K L ;).
-
-### Deuxième diagramme
-
-Le 25 novembre, un programme pour huit boutons-poussoirs s'est ajouté. Un bouton ne mesure pas la force, mais il se branche sans résistance ni diode, et les huit tiennent sur une seule carte.
+Le 25 novembre, on a ajouté un programme pour lire huit boutons-poussoirs. On perd la force du coup, mais les boutons se branchent sans résistance ni diode et les huit entrent sur une seule carte.
 
 ```mermaid
 flowchart LR
-  A[Le doigt appuie sur un bouton] --> B[ESP32 : anti-rebond de 10 ms]
-  B --> C[MIDI par le port série]
+  A[Le doigt appuie sur un bouton] --> B[ESP32]
+  B --> C[MIDI par la connexion série]
   C --> D[Application web]
-  C --> E[Script serial-keys]
+  C --> E[Script sur l'ordinateur]
   E --> F[Touche de clavier]
   F --> D
   D --> G{Au bon moment?}
@@ -66,58 +52,48 @@ flowchart LR
   G -->|sinon| J[Miss]
 ```
 
-### Réflexion
+Le script au milieu était la partie à améliorer. Il fallait le lancer avant de jouer, et quelqu'un qui essaie le pad pour la première fois ne peut pas le savoir.
 
-Ce diagramme est plus long que le premier, et c'est un signal. Le script entre la carte et l'ordinateur est une étape que la personne qui joue ne devrait pas avoir à connaître.
+## 9 et 10 décembre : le Pico et la démo
 
-## Entrée 3 · 9 et 10 décembre · Brancher et jouer
-
-### Troisième diagramme
-
-Le Raspberry Pi Pico prend la place de l'ESP32 pour les boutons. Comme il a l'USB natif, il se présente comme un clavier et le script disparaît.
+On a remplacé l'ESP32 par un Raspberry Pi Pico pour les boutons. L'ordinateur le voit comme un clavier, donc on n'a plus besoin du script.
 
 ```mermaid
 flowchart LR
-  A[Le doigt appuie sur un pad] --> B[Raspberry Pi Pico : anti-rebond de 10 ms]
+  A[Le doigt appuie sur un pad] --> B[Raspberry Pi Pico]
   B --> C[Touche de clavier USB]
   C --> D[Application HandDrum]
   D --> E[Son de batterie]
-  D --> F[Lueur verte, jaune ou rouge selon le moment]
+  D --> F[Lumière verte, jaune ou rouge à l'écran]
   F --> A
 ```
 
-La flèche de retour est la partie importante : la personne voit si elle est en avance ou en retard, puis ajuste le coup suivant.
+Pendant le jeu, la couleur à l'écran dit si on a frappé au bon moment (vert), trop tôt ou trop tard (jaune), ou si on a manqué la note (rouge). On s'en sert pour corriger le coup suivant.
 
-### Évolution de la disposition
-
-Le 9 décembre, les six pads du haut et les deux du bas étaient placés ainsi :
+On a changé la disposition des pads jusqu'à la fin. Le 9 décembre, elle ressemblait à ça :
 
 ```text
   (Tom 1) [Tom 2] [Tom basse]       [Hi-hat ouvert] [Hi-hat] (Ride)
                 [ Caisse claire ]   [ Grosse caisse ]
 ```
 
-Le 10 décembre, la caisse claire et le tom basse ont été échangés. La caisse claire se joue maintenant avec l'index gauche, et le tom basse avec le pouce :
+Le 10 décembre, on a échangé la caisse claire et le tom basse. La caisse claire se joue maintenant avec l'index gauche, et le tom basse avec le pouce :
 
 ```text
   (Tom 1) [Tom 2] [Caisse claire]   [Hi-hat ouvert] [Hi-hat] (Ride)
                     [ Tom basse ]   [ Grosse caisse ]
 ```
 
-![Écran d'accueil de HandDrum avec la disposition finale du Handpad](images/handpad-accueil.png)
+![Écran d'accueil de HandDrum avec la disposition finale](images/handpad-accueil.png)
 
-*L'écran d'accueil : orange pour la main gauche, bleu pour la main droite, et des touches placées comme les pads.*
+*L'écran d'accueil. L'orange est pour la main gauche et le bleu pour la main droite.*
 
-### Penser à la démonstration
+Pour la démo, on a ajouté le mode « Partie rapide », où on choisit un rythme et on joue sans passer par les leçons. On peut aussi naviguer avec le pad : la ride sert à valider et le tom 1 à revenir en arrière.
 
-Le mode « Partie rapide » a été ajouté le 9 décembre pour les démos : une personne qui découvre le projet peut jouer tout de suite, sans passer par les leçons. Deux pads servent aussi à naviguer dans les écrans. La ride valide et le tom 1 revient en arrière, donc on peut garder les mains sur l'objet.
+![Le mode Partie rapide](images/handpad-quick-play.png)
 
-![Mode Partie rapide de HandDrum avec un aperçu de chaque rythme](images/handpad-quick-play.png)
+*Le mode Partie rapide, avec le tempo et un aperçu des notes de chaque rythme.*
 
-*Partie rapide : chaque rythme montre son tempo et un aperçu de ses notes.*
+## Ce que je changerais
 
-## Bilan
-
-D'un diagramme à l'autre, le projet est devenu plus simple pour la personne qui joue. Le compromis : les boutons du Pico ne demandent aucune configuration, mais ils ne captent pas la force du coup, qui faisait partie de l'idée de départ.
-
-La suite logique serait de revenir aux piézos avec une carte qui a l'USB natif, pour retrouver l'expressivité et garder le « brancher et jouer ».
+La dernière version est plus simple à utiliser que la première, parce qu'il n'y a rien à installer ni à configurer. Par contre, on a perdu la force du coup, qui faisait partie de l'idée de départ. Si on continuait le projet, j'essaierais de ramener les piézos avec une carte qui se branche aussi facilement que le Pico.
